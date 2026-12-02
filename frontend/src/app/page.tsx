@@ -1,0 +1,79 @@
+import Link from "next/link";
+import PropertyCard from "@/components/PropertyCard";
+import { CITIES, SAMPLE_PROPERTIES } from "@/data/properties";
+
+export default function HomePage() {
+  return (
+    <div className="container">
+      <section
+        style={{
+          background: "var(--charcoal)",
+          color: "var(--white)",
+          borderRadius: 12,
+          padding: "48px 32px",
+          marginBottom: 32,
+          borderBottom: "4px solid var(--gold)",
+        }}
+      >
+        <h1 style={{ margin: "0 0 12px", fontSize: 38 }}>
+          Find your home across the Gulf
+        </h1>
+        <p style={{ margin: "0 0 24px", color: "#cfc8b8", fontSize: 18 }}>
+          Apartments and villas in Dubai, Abu Dhabi, Riyadh, Jeddah and Doha.
+          Prices in AED and SAR.
+        </p>
+        <Link href="/browse" className="btn">
+          Browse properties
+        </Link>{" "}
+        <Link href="/mortgage" className="btn btn-outline">
+          Mortgage calculator
+        </Link>
+      </section>
+
+      <h2 style={{ margin: "0 0 6px" }}>Explore by city</h2>
+      <p style={{ margin: "0 0 16px", color: "var(--muted)" }}>
+        Five Gulf cities, one search.
+      </p>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+          gap: 12,
+          marginBottom: 36,
+        }}
+      >
+        {CITIES.map((city) => (
+          <Link
+            key={city}
+            href={`/browse?city=${encodeURIComponent(city)}`}
+            className="card"
+            style={{
+              padding: "18px 14px",
+              textAlign: "center",
+              fontWeight: 700,
+            }}
+          >
+            {city}
+          </Link>
+        ))}
+      </div>
+
+      <h2 style={{ margin: "0 0 6px" }}>Featured properties</h2>
+      <p style={{ margin: "0 0 16px", color: "var(--muted)" }}>
+        <span className="sample-badge">Sample data</span> Demo listings for
+        Day 1 — real listings come from the API in later days.
+      </p>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          gap: 16,
+        }}
+      >
+        {SAMPLE_PROPERTIES.map((property) => (
+          <PropertyCard key={property.id} property={property} />
+        ))}
+      </div>
+    </div>
+  );
+}

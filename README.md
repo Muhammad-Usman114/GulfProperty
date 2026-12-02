@@ -1,2 +1,59 @@
-# GulfProperty
-A gulf Property Finder
+# GulfHomes — Gulf Property Finder
+
+Find your home across the Gulf: Dubai, Abu Dhabi, Riyadh, Jeddah and Doha.
+Prices in AED and SAR. Luxury Gulf theme: charcoal black, gold, sand beige,
+white.
+
+## Stack
+
+- **Backend:** FastAPI + SQLAlchemy + PostgreSQL (SQLite fallback for local dev)
+- **Frontend:** Next.js 14 (App Router) + TypeScript
+
+## Day 1 — project setup
+
+- FastAPI backend with models `Property`, `Agent`, `City`, `SavedProperty`
+  and `Review`, health endpoint `GET /api/health/`, CORS ready for the
+  Next.js frontend.
+- Next.js frontend with the gold/charcoal theme, shared Header/Footer and
+  9 routes: Home, Browse, Property Detail, Mortgage Calculator, Agent
+  Dashboard, Saved, Login, Register, Admin Add Listing. Dashboards and
+  login/register are Day 1 placeholders.
+- Sample data: 6 properties across the 5 Gulf cities, clearly labelled
+  "Sample data" in the UI and `is_sample=1` in the API.
+
+## Backend
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+API runs at http://localhost:8000. Set `DATABASE_URL` to a PostgreSQL
+connection string to use Postgres; without it, a local `gulfhomes.db`
+SQLite file is used. See `.env.example`.
+
+Run tests:
+
+```bash
+pytest
+```
+
+## Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+App runs at http://localhost:3000. Set `NEXT_PUBLIC_API_URL` to point at
+the backend (default http://localhost:8000).
+
+## Project plan
+
+Day 1: project setup (this commit). Later days add real API data in the
+frontend, JWT auth, saving properties, reviews and admin listing
+submission.

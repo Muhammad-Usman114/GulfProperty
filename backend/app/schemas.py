@@ -1,0 +1,91 @@
+"""Pydantic schemas for GulfHomes API responses and requests."""
+
+from pydantic import BaseModel, Field
+
+
+class CityOut(BaseModel):
+    id: int
+    name: str
+    country: str
+    currency: str
+
+    class Config:
+        from_attributes = True
+
+
+class AgentOut(BaseModel):
+    id: int
+    name: str
+    agency: str
+    phone: str
+    email: str
+
+    class Config:
+        from_attributes = True
+
+
+class PropertyOut(BaseModel):
+    id: int
+    title: str
+    description: str
+    property_type: str
+    listing_type: str
+    price: float
+    currency: str
+    bedrooms: int
+    bathrooms: int
+    area_sqft: float
+    location: str
+    city: CityOut
+    agent: AgentOut | None = None
+    is_sample: int = 1
+
+    class Config:
+        from_attributes = True
+
+
+class PropertyCreate(BaseModel):
+    title: str = Field(min_length=3, max_length=200)
+    description: str = ""
+    property_type: str = "Apartment"
+    listing_type: str = "sale"
+    price: float = Field(gt=0)
+    currency: str = "AED"
+    bedrooms: int = 0
+    bathrooms: int = 0
+    area_sqft: float = 0
+    location: str = ""
+    city_id: int
+    agent_id: int | None = None
+
+
+class ReviewOut(BaseModel):
+    id: int
+    author_name: str
+    rating: int
+    comment: str
+    property_id: int
+
+    class Config:
+        from_attributes = True
+
+
+class ReviewCreate(BaseModel):
+    author_name: str = Field(min_length=2, max_length=120)
+    rating: int = Field(ge=1, le=5)
+    comment: str = ""
+    property_id: int
+
+
+class SavedPropertyOut(BaseModel):
+    id: int
+    user_email: str
+    property_id: int
+
+    class Config:
+        from_attributes = True
+
+
+class SavedPropertyCreate(BaseModel):
+    user_email: str
+    property_id: int
