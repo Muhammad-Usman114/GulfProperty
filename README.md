@@ -9,6 +9,20 @@ white.
 - **Backend:** FastAPI + SQLAlchemy + PostgreSQL (SQLite fallback for local dev)
 - **Frontend:** Next.js 14 (App Router) + TypeScript
 
+## Day 2 — properties from the API and seed data
+
+- FastAPI `GET /api/properties/` now filters by `city`, `listing_type`,
+  `property_type`, `min_price`, `max_price` and `min_bedrooms`.
+- Seed data expanded to 12 properties across the 5 Gulf cities (Dubai 4,
+  Abu Dhabi 2, Riyadh 2, Jeddah 2, Doha 2) with AED/SAR/QAR prices, and a
+  third agent (Layla Haddad, Pearl Gate Realty, Doha).
+- Home, Browse and Property Detail pages read live from the API; the
+  hardcoded frontend sample data is gone. Browse filters by city, buy/rent,
+  property type, price range and minimum bedrooms, all through API query
+  parameters. Detail pages also show the agent's agency/phone/email and the
+  property's reviews from the API.
+- Backend tests: 12 passing, including the new filter tests.
+
 ## Day 1 — project setup
 
 - FastAPI backend with models `Property`, `Agent`, `City`, `SavedProperty`
@@ -19,7 +33,9 @@ white.
   Dashboard, Saved, Login, Register, Admin Add Listing. Dashboards and
   login/register are Day 1 placeholders.
 - Sample data: 6 properties across the 5 Gulf cities, clearly labelled
-  "Sample data" in the UI and `is_sample=1` in the API.
+  "Sample data" in the UI and `is_sample=1` in the API. Day 2 replaced the
+  frontend sample data with live API data and grew the seed to 12
+  properties.
 
 ## Backend
 

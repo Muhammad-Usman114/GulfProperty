@@ -1,7 +1,8 @@
-"""Sample data for GulfHomes Day 1.
+"""Seed data for GulfHomes Day 2.
 
-Six properties across the five Gulf cities, clearly labelled as sample
-data (is_sample=1). Replace with real listings as the project grows.
+Twelve properties across the five Gulf cities, served by the FastAPI API
+(frontend reads them live from Day 2). They are still seeded demo listings
+(is_sample=1), to be replaced by real listings as the project grows.
 """
 
 from sqlalchemy.orm import Session
@@ -28,6 +29,12 @@ SAMPLE_AGENTS = [
         "agency": "Gulf Horizon Properties",
         "phone": "+966 55 000 0002",
         "email": "omar@example.com",
+    },
+    {
+        "name": "Layla Haddad",
+        "agency": "Pearl Gate Realty",
+        "phone": "+974 55 000 0003",
+        "email": "layla@example.com",
     },
 ]
 
@@ -120,6 +127,96 @@ SAMPLE_PROPERTIES = [
         "area_sqft": 1450,
         "location": "The Pearl",
         "city": "Doha",
+        "agent": "Layla Haddad",
+    },
+    {
+        "title": "Downtown 1 Bedroom Apartment",
+        "description": "Bright 1 bedroom apartment in Downtown Dubai with a Burj "
+        "Khalifa view, shared pool and gym, steps from Dubai Mall.",
+        "property_type": "Apartment",
+        "listing_type": "sale",
+        "price": 1450000,
+        "currency": "AED",
+        "bedrooms": 1,
+        "bathrooms": 1,
+        "area_sqft": 780,
+        "location": "Downtown Dubai",
+        "city": "Dubai",
+        "agent": "Sara Al Mansouri",
+    },
+    {
+        "title": "Al Reem Island 2 Bedroom Apartment",
+        "description": "Modern 2 bedroom apartment on Al Reem Island with canal "
+        "views, a community pool and easy access to the city centre.",
+        "property_type": "Apartment",
+        "listing_type": "rent",
+        "price": 130000,
+        "currency": "AED",
+        "bedrooms": 2,
+        "bathrooms": 2,
+        "area_sqft": 1150,
+        "location": "Al Reem Island",
+        "city": "Abu Dhabi",
+        "agent": "Sara Al Mansouri",
+    },
+    {
+        "title": "Al Malqa Family Villa",
+        "description": "New 3 bedroom family villa in Al Malqa with a private "
+        "garden, maids room and covered parking for two cars.",
+        "property_type": "Villa",
+        "listing_type": "sale",
+        "price": 1850000,
+        "currency": "SAR",
+        "bedrooms": 3,
+        "bathrooms": 4,
+        "area_sqft": 3200,
+        "location": "Al Malqa",
+        "city": "Riyadh",
+        "agent": "Omar Khalid",
+    },
+    {
+        "title": "Al Rawdah 3 Bedroom Apartment",
+        "description": "Spacious 3 bedroom apartment in Al Rawdah, close to the "
+        "corniche and the mall, with a shared pool and gym.",
+        "property_type": "Apartment",
+        "listing_type": "rent",
+        "price": 95000,
+        "currency": "SAR",
+        "bedrooms": 3,
+        "bathrooms": 2,
+        "area_sqft": 1650,
+        "location": "Al Rawdah",
+        "city": "Jeddah",
+        "agent": "Omar Khalid",
+    },
+    {
+        "title": "West Bay 1 Bedroom Apartment",
+        "description": "Stylish 1 bedroom apartment in West Bay with skyline "
+        "views, a shared pool and gym, minutes from the Corniche.",
+        "property_type": "Apartment",
+        "listing_type": "sale",
+        "price": 1150000,
+        "currency": "QAR",
+        "bedrooms": 1,
+        "bathrooms": 1,
+        "area_sqft": 850,
+        "location": "West Bay",
+        "city": "Doha",
+        "agent": "Layla Haddad",
+    },
+    {
+        "title": "JVC 3 Bedroom Townhouse",
+        "description": "Modern 3 bedroom townhouse in Jumeirah Village Circle "
+        "with a private garden, maids room and community pool.",
+        "property_type": "Townhouse",
+        "listing_type": "sale",
+        "price": 2600000,
+        "currency": "AED",
+        "bedrooms": 3,
+        "bathrooms": 4,
+        "area_sqft": 2900,
+        "location": "Jumeirah Village Circle",
+        "city": "Dubai",
         "agent": "Sara Al Mansouri",
     },
 ]

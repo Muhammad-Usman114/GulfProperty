@@ -1,32 +1,63 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PropertyCard from "@/components/PropertyCard";
-import { CITIES, SAMPLE_PROPERTIES } from "@/data/properties";
+import { CITIES, type Property } from "@/data/properties";
+import { listCities, listProperties } from "@/lib/api";
+
+const PROPERTY_TYPES = ["Apartment", "Villa", "Townhouse", "Penthouse"];
 
 function BrowseContent() {
   const searchParams = useSearchParams();
   const initialCity = searchParams.get("city") ?? "All";
   const [city, setCity] = useState(initialCity);
   const [listingType, setListingType] = useState("all");
+  const [propertyType, setPropertyType] = useState("all");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [minBeds, setMinBeds] = useState(0);
+  const [cities, setCities] = useState<string[]>(CITIES);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const filtered = useMemo(() => {
-    return SAMPLE_PROPERTIES.filter((p) => {
-      if (city !== "All" && p.city !== city) return false;
-      if (listingType !== "all" && p.listingType !== listingType) return false;
-      if (p.bedrooms < minBeds) return false;
-      return true;
-    });
-  }, [city, listingType, minBeds]);
+  useEffect(() => {
+    listCities()
+      .then((list) => setCities(list.map((c) => c.name)))
+      .catch(() => setCities(CITIES));
+  }, []);
+
+  useEffect(() => {
+    setLoading(true);
+    setError(null);
+    listProperties({
+      city: city === "All" ? undefined : city,
+      listingType: listingType === "all" ? undefined : listingType,
+      propertyType: propertyType === "all" ? undefined : propertyType,
+      minPrice: minPrice === "" ? undefined : Number(minPrice),
+      maxPrice: maxPrice === "" ? undefined : Number(maxPrice),
+      minBedrooms: minBeds === 0 ? undefined : minBeds,
+    })
+      .then((list) => {
+        setProperties(list);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError(
+          "Could not load properties from the API. Make sure the backend is running on http://localhost:8000.",
+        );
+        setLoading(false);
+      });
+  }, [city, listingType, propertyType, minPrice, maxPrice, minBeds]);
 
   return (
     <div className="container">
       <h1 style={{ margin: "0 0 6px" }}>Browse properties</h1>
       <p style={{ margin: "0 0 20px", color: "var(--muted)" }}>
-        <span className="sample-badge">Sample data</span> 6 demo listings
-        across 5 Gulf cities.
+        {loading
+          ? "Loading listings from the API…"
+          : `${properties.length} listing${properties.length === 1 ? "" : "s"} from the GulfHomes API across 5 Gulf cities.`}
       </p>
 
       <div
@@ -47,7 +78,7 @@ function BrowseContent() {
             onChange={(e) => setCity(e.target.value)}
           >
             <option value="All">All cities</option>
-            {CITIES.map((c) => (
+            {cities.map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
@@ -66,6 +97,43 @@ function BrowseContent() {
             <option value="rent">Rent</option>
           </select>
         </div>
+        <div style={{ minWidth: 160 }}>
+          <label htmlFor="property-type">Property type</label>
+          <select
+            id="property-type"
+            value={propertyType}
+            onChange={(e) => setPropertyType(e.target.value)}
+          >
+            <option value="all">All types</option>
+            {PROPERTY_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div style={{ minWidth: 130 }}>
+          <label htmlFor="min-price">Min. price</label>
+          <input
+            id="min-price"
+            type="number"
+            min={0}
+            placeholder="Any"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+          />
+        </div>
+        <div style={{ minWidth: 130 }}>
+          <label htmlFor="max-price">Max. price</label>
+          <input
+            id="max-price"
+            type="number"
+            min={0}
+            placeholder="Any"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+          />
+        </div>
         <div style={{ minWidth: 140 }}>
           <label htmlFor="beds">Min. bedrooms</label>
           <select
@@ -81,8 +149,15 @@ function BrowseContent() {
           </select>
         </div>
       </div>
+      <p style={{ margin: "-8px 0 24px", fontSize: 13, color: "var(--muted)" }}>
+        Price is in the listing currency (AED, SAR or QAR).
+      </p>
 
-      {filtered.length === 0 ? (
+      {error ? (
+        <p>{error}</p>
+      ) : loading ? (
+        <p>Loading properties…</p>
+      ) : properties.length === 0 ? (
         <p>No properties match these filters yet.</p>
       ) : (
         <div
@@ -92,7 +167,7 @@ function BrowseContent() {
             gap: 16,
           }}
         >
-          {filtered.map((property) => (
+          {properties.map((property) => (
             <PropertyCard key={property.id} property={property} />
           ))}
         </div>

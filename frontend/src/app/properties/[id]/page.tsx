@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatPrice, SAMPLE_PROPERTIES } from "@/data/properties";
+import { formatPrice } from "@/data/properties";
+import { getProperty, listReviews } from "@/lib/api";
 
-export default function PropertyDetailPage({
+export const dynamic = "force-dynamic";
+
+export default async function PropertyDetailPage({
   params,
 }: {
   params: { id: string };
 }) {
-  const property = SAMPLE_PROPERTIES.find((p) => p.id === Number(params.id));
+  const property = await getProperty(Number(params.id)).catch(() => null);
   if (!property) notFound();
+  const reviews = await listReviews(property.id).catch(() => []);
 
   return (
     <div className="container">
@@ -29,12 +33,14 @@ export default function PropertyDetailPage({
         }}
       >
         <div>
-          <span
-            className="sample-badge"
-            style={{ background: "rgba(255,255,255,0.9)" }}
-          >
-            Sample data
-          </span>
+          {property.isSample && (
+            <span
+              className="sample-badge"
+              style={{ background: "rgba(255,255,255,0.9)" }}
+            >
+              Demo listing
+            </span>
+          )}
           <h1 style={{ margin: "8px 0 0", fontSize: 30 }}>{property.title}</h1>
           <p style={{ margin: "6px 0 0" }}>
             {property.location}, {property.city}, {property.country}
@@ -69,6 +75,32 @@ export default function PropertyDetailPage({
           </p>
           <h2 style={{ fontSize: 18 }}>About this property</h2>
           <p style={{ color: "var(--muted)" }}>{property.description}</p>
+
+          <h2 style={{ fontSize: 18, marginTop: 24 }}>
+            Reviews ({reviews.length})
+          </h2>
+          {reviews.length === 0 ? (
+            <p style={{ color: "var(--muted)" }}>
+              No reviews yet for this property.
+            </p>
+          ) : (
+            reviews.map((review) => (
+              <div
+                key={review.id}
+                style={{
+                  borderTop: "1px solid var(--border)",
+                  padding: "12px 0",
+                }}
+              >
+                <p style={{ margin: "0 0 4px", fontWeight: 700 }}>
+                  {review.author_name} · {"★".repeat(review.rating)}
+                </p>
+                <p style={{ margin: 0, color: "var(--muted)" }}>
+                  {review.comment}
+                </p>
+              </div>
+            ))
+          )}
         </div>
 
         <div className="card" style={{ padding: 20 }}>
@@ -76,9 +108,21 @@ export default function PropertyDetailPage({
           <p style={{ margin: "0 0 4px", fontWeight: 700 }}>
             {property.agent}
           </p>
-          <p style={{ margin: "0 0 16px", color: "var(--muted)" }}>
-            GulfHomes agent
-          </p>
+          {property.agentAgency && (
+            <p style={{ margin: "0 0 4px", color: "var(--muted)" }}>
+              {property.agentAgency}
+            </p>
+          )}
+          {property.agentPhone && (
+            <p style={{ margin: "0 0 4px", color: "var(--muted)" }}>
+              {property.agentPhone}
+            </p>
+          )}
+          {property.agentEmail && (
+            <p style={{ margin: "0 0 16px", color: "var(--muted)" }}>
+              {property.agentEmail}
+            </p>
+          )}
           <Link href="/saved" className="btn" style={{ width: "100%", textAlign: "center" }}>
             Save this property
           </Link>

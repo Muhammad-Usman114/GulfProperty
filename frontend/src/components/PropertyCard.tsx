@@ -16,9 +16,11 @@ export default function PropertyCard({ property }: { property: Property }) {
         }}
       >
         <div>
-          <span className="sample-badge" style={{ background: "rgba(255,255,255,0.9)" }}>
-            Sample data
-          </span>
+          {property.isSample && (
+            <span className="sample-badge" style={{ background: "rgba(255,255,255,0.9)" }}>
+              Demo listing
+            </span>
+          )}
           <p style={{ margin: "8px 0 0", fontWeight: 700 }}>
             {property.location}, {property.city}
           </p>

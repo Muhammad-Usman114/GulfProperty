@@ -1,9 +1,12 @@
 import Link from "next/link";
-import { SAMPLE_PROPERTIES } from "@/data/properties";
+import { listProperties } from "@/lib/api";
 
-export default function AgentDashboardPage() {
-  const myListings = SAMPLE_PROPERTIES.filter(
-    (p) => p.agent === "Sara Al Mansouri"
+export const dynamic = "force-dynamic";
+
+export default async function AgentDashboardPage() {
+  const properties = await listProperties().catch(() => []);
+  const myListings = properties.filter(
+    (p) => p.agent === "Sara Al Mansouri",
   );
 
   return (
@@ -11,7 +14,7 @@ export default function AgentDashboardPage() {
       <h1 style={{ margin: "0 0 6px" }}>Agent dashboard</h1>
       <p style={{ margin: "0 0 20px", color: "var(--muted)" }}>
         Day 1 placeholder — agent login, stats and listing management arrive
-        in later days. Showing demo data for Sara Al Mansouri.
+        in later days. Showing live API listings for Sara Al Mansouri.
       </p>
 
       <div

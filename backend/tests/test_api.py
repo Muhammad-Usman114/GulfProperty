@@ -1,4 +1,4 @@
-"""Backend tests for GulfHomes Day 1."""
+"""Backend tests for GulfHomes Day 2 (12 seeded properties)."""
 
 import os
 
@@ -47,7 +47,7 @@ def test_list_properties_sample_data():
     response = client.get("/api/properties/")
     assert response.status_code == 200
     props = response.json()
-    assert len(props) == 6
+    assert len(props) == 12
     assert all(p["is_sample"] == 1 for p in props)
     assert {p["city"]["name"] for p in props} == {
         "Dubai",
@@ -56,10 +56,50 @@ def test_list_properties_sample_data():
         "Jeddah",
         "Doha",
     }
+    counts = {}
+    for p in props:
+        counts[p["city"]["name"]] = counts.get(p["city"]["name"], 0) + 1
+    assert counts == {
+        "Dubai": 4,
+        "Abu Dhabi": 2,
+        "Riyadh": 2,
+        "Jeddah": 2,
+        "Doha": 2,
+    }
 
 
 def test_filter_properties_by_city():
     response = client.get("/api/properties/?city=Dubai")
+    assert response.status_code == 200
+    assert len(response.json()) == 4
+
+
+def test_filter_properties_by_type():
+    response = client.get("/api/properties/?property_type=Villa")
+    assert response.status_code == 200
+    assert len(response.json()) == 3
+    assert all(p["property_type"] == "Villa" for p in response.json())
+
+
+def test_filter_properties_by_price_range():
+    response = client.get("/api/properties/?min_price=2000000")
+    assert response.status_code == 200
+    assert len(response.json()) == 4
+    response = client.get("/api/properties/?max_price=200000")
+    assert response.status_code == 200
+    assert len(response.json()) == 4
+    assert all(p["price"] <= 200000 for p in response.json())
+
+
+def test_filter_properties_by_min_bedrooms():
+    response = client.get("/api/properties/?min_bedrooms=3")
+    assert response.status_code == 200
+    assert len(response.json()) == 6
+    assert all(p["bedrooms"] >= 3 for p in response.json())
+
+
+def test_filter_properties_combined():
+    response = client.get("/api/properties/?city=Dubai&property_type=Apartment")
     assert response.status_code == 200
     assert len(response.json()) == 2
 

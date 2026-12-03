@@ -1,8 +1,13 @@
 import Link from "next/link";
 import PropertyCard from "@/components/PropertyCard";
-import { CITIES, SAMPLE_PROPERTIES } from "@/data/properties";
+import { CITIES } from "@/data/properties";
+import { listProperties } from "@/lib/api";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const properties = await listProperties().catch(() => null);
+
   return (
     <div className="container">
       <section
@@ -60,20 +65,26 @@ export default function HomePage() {
 
       <h2 style={{ margin: "0 0 6px" }}>Featured properties</h2>
       <p style={{ margin: "0 0 16px", color: "var(--muted)" }}>
-        <span className="sample-badge">Sample data</span> Demo listings for
-        Day 1 — real listings come from the API in later days.
+        Live listings from the GulfHomes API.
       </p>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-          gap: 16,
-        }}
-      >
-        {SAMPLE_PROPERTIES.map((property) => (
-          <PropertyCard key={property.id} property={property} />
-        ))}
-      </div>
+      {properties === null ? (
+        <p>
+          Listings could not be loaded — make sure the backend is running on
+          http://localhost:8000, then refresh.
+        </p>
+      ) : (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gap: 16,
+          }}
+        >
+          {properties.slice(0, 6).map((property) => (
+            <PropertyCard key={property.id} property={property} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -29,6 +29,10 @@ def list_agents(db: Session = Depends(get_db)):
 def list_properties(
     city: str | None = None,
     listing_type: str | None = None,
+    property_type: str | None = None,
+    min_price: float | None = None,
+    max_price: float | None = None,
+    min_bedrooms: int | None = None,
     db: Session = Depends(get_db),
 ):
     query = db.query(models.Property)
@@ -36,6 +40,14 @@ def list_properties(
         query = query.join(models.City).filter(models.City.name == city)
     if listing_type:
         query = query.filter(models.Property.listing_type == listing_type)
+    if property_type:
+        query = query.filter(models.Property.property_type == property_type)
+    if min_price is not None:
+        query = query.filter(models.Property.price >= min_price)
+    if max_price is not None:
+        query = query.filter(models.Property.price <= max_price)
+    if min_bedrooms is not None:
+        query = query.filter(models.Property.bedrooms >= min_bedrooms)
     return query.order_by(models.Property.id).all()
 
 
