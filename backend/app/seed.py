@@ -53,6 +53,7 @@ SAMPLE_PROPERTIES = [
         "location": "Dubai Marina",
         "city": "Dubai",
         "agent": "Sara Al Mansouri",
+        "amenities": "Shared pool, Gym, Beach access, Covered parking",
     },
     {
         "title": "Palm Jumeirah Luxury Villa",
@@ -68,6 +69,7 @@ SAMPLE_PROPERTIES = [
         "location": "Palm Jumeirah",
         "city": "Dubai",
         "agent": "Sara Al Mansouri",
+        "amenities": "Private beach access, Private garden, Maids room, Covered parking",
     },
     {
         "title": "Corniche Sea View Apartment",
@@ -83,6 +85,7 @@ SAMPLE_PROPERTIES = [
         "location": "Corniche West",
         "city": "Abu Dhabi",
         "agent": "Sara Al Mansouri",
+        "amenities": "Sea view balcony, Shared pool, Gym, Covered parking",
     },
     {
         "title": "Al Olaya Smart Studio",
@@ -98,6 +101,7 @@ SAMPLE_PROPERTIES = [
         "location": "Al Olaya",
         "city": "Riyadh",
         "agent": "Omar Khalid",
+        "amenities": "Furnished, Metro nearby, Gym, Covered parking",
     },
     {
         "title": "Al Hamra Family Villa",
@@ -113,6 +117,7 @@ SAMPLE_PROPERTIES = [
         "location": "Al Hamra",
         "city": "Jeddah",
         "agent": "Omar Khalid",
+        "amenities": "Private garden, Driver room, Maids room, Covered parking",
     },
     {
         "title": "The Pearl Marina Apartment",
@@ -128,6 +133,7 @@ SAMPLE_PROPERTIES = [
         "location": "The Pearl",
         "city": "Doha",
         "agent": "Layla Haddad",
+        "amenities": "Marina view, Community pool, Covered parking",
     },
     {
         "title": "Downtown 1 Bedroom Apartment",
@@ -143,6 +149,7 @@ SAMPLE_PROPERTIES = [
         "location": "Downtown Dubai",
         "city": "Dubai",
         "agent": "Sara Al Mansouri",
+        "amenities": "Burj Khalifa view, Shared pool, Gym",
     },
     {
         "title": "Al Reem Island 2 Bedroom Apartment",
@@ -158,6 +165,7 @@ SAMPLE_PROPERTIES = [
         "location": "Al Reem Island",
         "city": "Abu Dhabi",
         "agent": "Sara Al Mansouri",
+        "amenities": "Canal view, Community pool, Covered parking",
     },
     {
         "title": "Al Malqa Family Villa",
@@ -173,6 +181,7 @@ SAMPLE_PROPERTIES = [
         "location": "Al Malqa",
         "city": "Riyadh",
         "agent": "Omar Khalid",
+        "amenities": "Private garden, Maids room, Covered parking",
     },
     {
         "title": "Al Rawdah 3 Bedroom Apartment",
@@ -188,6 +197,7 @@ SAMPLE_PROPERTIES = [
         "location": "Al Rawdah",
         "city": "Jeddah",
         "agent": "Omar Khalid",
+        "amenities": "Shared pool, Gym, Covered parking",
     },
     {
         "title": "West Bay 1 Bedroom Apartment",
@@ -203,6 +213,7 @@ SAMPLE_PROPERTIES = [
         "location": "West Bay",
         "city": "Doha",
         "agent": "Layla Haddad",
+        "amenities": "Skyline view, Shared pool, Gym",
     },
     {
         "title": "JVC 3 Bedroom Townhouse",
@@ -218,6 +229,7 @@ SAMPLE_PROPERTIES = [
         "location": "Jumeirah Village Circle",
         "city": "Dubai",
         "agent": "Sara Al Mansouri",
+        "amenities": "Private garden, Maids room, Community pool",
     },
 ]
 
@@ -253,6 +265,7 @@ def seed_sample_data(db: Session) -> dict:
             bathrooms=data["bathrooms"],
             area_sqft=data["area_sqft"],
             location=data["location"],
+            amenities=data.get("amenities", ""),
             city_id=cities[data["city"]].id,
             agent_id=agents[data["agent"]].id,
             is_sample=1,

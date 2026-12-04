@@ -9,6 +9,29 @@ white.
 - **Backend:** FastAPI + SQLAlchemy + PostgreSQL (SQLite fallback for local dev)
 - **Frontend:** Next.js 14 (App Router) + TypeScript
 
+## Day 3 — search, detail polish and saved toggle
+
+- `GET /api/properties/` takes a `search` query that matches title,
+  location, description and city name, so the home search bar and the
+  browse search box run against the live API together with the city,
+  buy/rent, type, price and bedroom filters.
+- Properties now carry `amenities` (e.g. Shared pool, Gym, Covered
+  parking), seeded for all 12 listings and shown as chips on the detail
+  page.
+- Saving is a real toggle: `POST /api/saved/` is idempotent (201 first
+  save, 200 when already saved) and `DELETE /api/saved/` unsaves (204).
+  The heart on every card and the Save button on the detail page use it,
+  through a shared saved-state provider. Saving uses a demo guest account
+  until login arrives; the full Saved page comes on Day 4.
+- Detail page polish: photo gallery (gradient panels labelled by room,
+  marked as demo placeholders until real photos exist), price per sqft,
+  agent card with avatar initial and tap-to-call / email links, and up to
+  3 similar properties in the same city.
+- Backend tests: 21 passing, including search, amenities, save
+  idempotency and unsave.
+- After pulling, delete the local `gulfhomes.db` once so the new
+  `amenities` column is created and the seed runs again.
+
 ## Day 2 — properties from the API and seed data
 
 - FastAPI `GET /api/properties/` now filters by `city`, `listing_type`,

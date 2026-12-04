@@ -1,4 +1,4 @@
-"""Backend tests for GulfHomes Day 2 (12 seeded properties)."""
+"""Backend tests for GulfHomes Day 3 (search, amenities, save toggle)."""
 
 import os
 
@@ -138,3 +138,81 @@ def test_save_property():
     listed = client.get("/api/saved/?user_email=test@example.com")
     assert listed.status_code == 200
     assert len(listed.json()) == 1
+
+
+def test_search_properties_by_keyword():
+    response = client.get("/api/properties/?search=Marina")
+    assert response.status_code == 200
+    titles = [p["title"] for p in response.json()]
+    assert "Marina View 2 Bedroom Apartment" in titles
+    assert "The Pearl Marina Apartment" in titles
+    assert all(
+        "marina" in (p["title"] + p["location"] + p["description"]).lower()
+        for p in response.json()
+    )
+
+
+def test_search_properties_by_city_name():
+    response = client.get("/api/properties/?search=Doha")
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+    assert all(p["city"]["name"] == "Doha" for p in response.json())
+
+
+def test_search_properties_no_match():
+    response = client.get("/api/properties/?search=zzz-no-such-place")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_search_combined_with_city_filter():
+    response = client.get("/api/properties/?search=Apartment&city=Dubai")
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+    assert all(p["city"]["name"] == "Dubai" for p in response.json())
+
+
+def test_property_amenities_in_response():
+    response = client.get("/api/properties/1")
+    assert response.status_code == 200
+    assert response.json()["amenities"] == [
+        "Shared pool",
+        "Gym",
+        "Beach access",
+        "Covered parking",
+    ]
+
+
+def test_save_property_idempotent():
+    payload = {"user_email": "dup@example.com", "property_id": 3}
+    first = client.post("/api/saved/", json=payload)
+    assert first.status_code == 201
+    second = client.post("/api/saved/", json=payload)
+    assert second.status_code == 200
+    assert second.json()["id"] == first.json()["id"]
+    listed = client.get("/api/saved/?user_email=dup@example.com")
+    assert len(listed.json()) == 1
+
+
+def test_save_missing_property_404():
+    response = client.post(
+        "/api/saved/", json={"user_email": "test@example.com", "property_id": 999}
+    )
+    assert response.status_code == 404
+
+
+def test_unsave_property():
+    payload = {"user_email": "unsave@example.com", "property_id": 4}
+    created = client.post("/api/saved/", json=payload)
+    assert created.status_code == 201
+    removed = client.delete(
+        "/api/saved/?user_email=unsave@example.com&property_id=4"
+    )
+    assert removed.status_code == 204
+    listed = client.get("/api/saved/?user_email=unsave@example.com")
+    assert listed.json() == []
+
+
+def test_unsave_missing_property_404():
+    response = client.delete("/api/saved/?user_email=nobody@example.com&property_id=4")
+    assert response.status_code == 404

@@ -1,7 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { formatPrice, type Property } from "@/data/properties";
+import { useSaved } from "@/components/SavedProvider";
 
 export default function PropertyCard({ property }: { property: Property }) {
+  const { isSaved, toggle } = useSaved();
+  const saved = isSaved(property.id);
+
   return (
     <article className="card">
       <div
@@ -13,8 +19,37 @@ export default function PropertyCard({ property }: { property: Property }) {
           alignItems: "flex-end",
           padding: 14,
           color: "var(--white)",
+          position: "relative",
         }}
       >
+        <button
+          type="button"
+          onClick={() => toggle(property.id)}
+          aria-label={
+            saved
+              ? `Remove ${property.title} from saved`
+              : `Save ${property.title}`
+          }
+          aria-pressed={saved}
+          title={saved ? "Saved — click to remove" : "Save this property"}
+          style={{
+            position: "absolute",
+            top: 10,
+            right: 10,
+            width: 36,
+            height: 36,
+            borderRadius: "50%",
+            border: "1px solid rgba(255,255,255,0.6)",
+            background: saved ? "var(--gold)" : "rgba(26,26,26,0.55)",
+            color: saved ? "var(--charcoal)" : "var(--white)",
+            fontSize: 18,
+            lineHeight: 1,
+            cursor: "pointer",
+            padding: 0,
+          }}
+        >
+          {saved ? "♥" : "♡"}
+        </button>
         <div>
           {property.isSample && (
             <span className="sample-badge" style={{ background: "rgba(255,255,255,0.9)" }}>

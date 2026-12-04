@@ -1,6 +1,6 @@
 """SQLAlchemy models for GulfHomes."""
 
-from sqlalchemy import Column, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Column, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from .database import Base
@@ -49,6 +49,8 @@ class Property(Base):
     bathrooms = Column(Integer, nullable=False, default=0)
     area_sqft = Column(Float, nullable=False, default=0)
     location = Column(String(200), nullable=False, default="")
+    # Comma-separated amenities, e.g. "Shared pool, Gym, Covered parking".
+    amenities = Column(Text, nullable=False, default="")
     is_sample = Column(Integer, nullable=False, default=1)
 
     city_id = Column(Integer, ForeignKey("cities.id"), nullable=False)
@@ -64,6 +66,9 @@ class SavedProperty(Base):
     """A property saved by a user (Day 1: user identified by email)."""
 
     __tablename__ = "saved_properties"
+    __table_args__ = (
+        UniqueConstraint("user_email", "property_id", name="uq_saved_user_property"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     user_email = Column(String(120), nullable=False, index=True)

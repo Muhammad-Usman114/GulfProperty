@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PropertyCard from "@/components/PropertyCard";
+import { SavedProvider } from "@/components/SavedProvider";
 import { CITIES, type Property } from "@/data/properties";
 import { listCities, listProperties } from "@/lib/api";
 
@@ -11,6 +12,7 @@ const PROPERTY_TYPES = ["Apartment", "Villa", "Townhouse", "Penthouse"];
 function BrowseContent() {
   const searchParams = useSearchParams();
   const initialCity = searchParams.get("city") ?? "All";
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [city, setCity] = useState(initialCity);
   const [listingType, setListingType] = useState("all");
   const [propertyType, setPropertyType] = useState("all");
@@ -38,6 +40,7 @@ function BrowseContent() {
       minPrice: minPrice === "" ? undefined : Number(minPrice),
       maxPrice: maxPrice === "" ? undefined : Number(maxPrice),
       minBedrooms: minBeds === 0 ? undefined : minBeds,
+      search: query.trim() === "" ? undefined : query.trim(),
     })
       .then((list) => {
         setProperties(list);
@@ -49,7 +52,7 @@ function BrowseContent() {
         );
         setLoading(false);
       });
-  }, [city, listingType, propertyType, minPrice, maxPrice, minBeds]);
+  }, [city, listingType, propertyType, minPrice, maxPrice, minBeds, query]);
 
   return (
     <div className="container">
@@ -57,7 +60,7 @@ function BrowseContent() {
       <p style={{ margin: "0 0 20px", color: "var(--muted)" }}>
         {loading
           ? "Loading listings from the API…"
-          : `${properties.length} listing${properties.length === 1 ? "" : "s"} from the GulfHomes API across 5 Gulf cities.`}
+          : `${properties.length} listing${properties.length === 1 ? "" : "s"} matching your search.`}
       </p>
 
       <div
@@ -70,6 +73,16 @@ function BrowseContent() {
           flexWrap: "wrap",
         }}
       >
+        <div style={{ flex: "1 1 240px" }}>
+          <label htmlFor="search">Search</label>
+          <input
+            id="search"
+            type="search"
+            placeholder="Search Marina, villa, Downtown…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
         <div style={{ minWidth: 180 }}>
           <label htmlFor="city">City</label>
           <select
@@ -160,17 +173,19 @@ function BrowseContent() {
       ) : properties.length === 0 ? (
         <p>No properties match these filters yet.</p>
       ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-            gap: 16,
-          }}
-        >
-          {properties.map((property) => (
-            <PropertyCard key={property.id} property={property} />
-          ))}
-        </div>
+        <SavedProvider>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+              gap: 16,
+            }}
+          >
+            {properties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
+        </SavedProvider>
       )}
     </div>
   );

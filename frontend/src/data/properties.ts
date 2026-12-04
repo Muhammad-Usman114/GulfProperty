@@ -12,6 +12,7 @@ export type Property = {
   location: string;
   city: string;
   country: string;
+  amenities: string[];
   agent: string;
   agentAgency?: string;
   agentPhone?: string;

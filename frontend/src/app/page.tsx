@@ -1,5 +1,7 @@
 import Link from "next/link";
 import PropertyCard from "@/components/PropertyCard";
+import { SavedProvider } from "@/components/SavedProvider";
+import SearchBar from "@/components/SearchBar";
 import { CITIES } from "@/data/properties";
 import { listProperties } from "@/lib/api";
 
@@ -33,6 +35,7 @@ export default async function HomePage() {
         <Link href="/mortgage" className="btn btn-outline">
           Mortgage calculator
         </Link>
+        <SearchBar />
       </section>
 
       <h2 style={{ margin: "0 0 6px" }}>Explore by city</h2>
@@ -73,17 +76,19 @@ export default async function HomePage() {
           http://localhost:8000, then refresh.
         </p>
       ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-            gap: 16,
-          }}
-        >
-          {properties.slice(0, 6).map((property) => (
-            <PropertyCard key={property.id} property={property} />
-          ))}
-        </div>
+        <SavedProvider>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+              gap: 16,
+            }}
+          >
+            {properties.slice(0, 6).map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
+        </SavedProvider>
       )}
     </div>
   );

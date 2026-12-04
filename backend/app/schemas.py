@@ -1,6 +1,13 @@
 """Pydantic schemas for GulfHomes API responses and requests."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+
+def _split_amenities(value):
+    """Accept a comma-separated string (DB column) or a list."""
+    if isinstance(value, str):
+        return [item.strip() for item in value.split(",") if item.strip()]
+    return value
 
 
 class CityOut(BaseModel):
@@ -36,9 +43,15 @@ class PropertyOut(BaseModel):
     bathrooms: int
     area_sqft: float
     location: str
+    amenities: list[str] = []
     city: CityOut
     agent: AgentOut | None = None
     is_sample: int = 1
+
+    @field_validator("amenities", mode="before")
+    @classmethod
+    def split_amenities(cls, value):
+        return _split_amenities(value)
 
     class Config:
         from_attributes = True
@@ -55,6 +68,7 @@ class PropertyCreate(BaseModel):
     bathrooms: int = 0
     area_sqft: float = 0
     location: str = ""
+    amenities: list[str] = []
     city_id: int
     agent_id: int | None = None
 
