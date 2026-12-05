@@ -255,6 +255,20 @@ export default async function PropertyDetailPage({
           <SavedProvider>
             <SaveButton propertyId={property.id} />
           </SavedProvider>
+          {property.listingType === "sale" && (
+            <Link
+              href={`/mortgage?property=${property.id}`}
+              className="btn btn-outline"
+              style={{
+                width: "100%",
+                textAlign: "center",
+                marginTop: 10,
+                boxSizing: "border-box",
+              }}
+            >
+              Calculate mortgage for this home
+            </Link>
+          )}
           {property.agentEmail && (
             <Link
               href={`mailto:${property.agentEmail}?subject=${encodeURIComponent(

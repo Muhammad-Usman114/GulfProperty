@@ -216,3 +216,39 @@ def test_unsave_property():
 def test_unsave_missing_property_404():
     response = client.delete("/api/saved/?user_email=nobody@example.com&property_id=4")
     assert response.status_code == 404
+
+
+def test_list_saved_properties_returns_full_objects():
+    user = "savedprops@example.com"
+    for property_id in (1, 3):
+        created = client.post(
+            "/api/saved/", json={"user_email": user, "property_id": property_id}
+        )
+        assert created.status_code == 201
+    response = client.get(f"/api/saved/properties?user_email={user}")
+    assert response.status_code == 200
+    props = response.json()
+    assert [p["id"] for p in props] == [1, 3]
+    assert props[0]["title"] == "Marina View 2 Bedroom Apartment"
+    assert props[0]["city"]["name"] == "Dubai"
+    assert props[1]["title"] == "Corniche Sea View Apartment"
+    assert props[1]["city"]["name"] == "Abu Dhabi"
+
+
+def test_list_saved_properties_empty_for_new_user():
+    response = client.get("/api/saved/properties?user_email=fresh@example.com")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_list_saved_properties_after_unsave():
+    user = "savedprops2@example.com"
+    client.post("/api/saved/", json={"user_email": user, "property_id": 6})
+    client.post("/api/saved/", json={"user_email": user, "property_id": 7})
+    removed = client.delete(
+        f"/api/saved/?user_email={user}&property_id=6"
+    )
+    assert removed.status_code == 204
+    response = client.get(f"/api/saved/properties?user_email={user}")
+    assert response.status_code == 200
+    assert [p["id"] for p in response.json()] == [7]

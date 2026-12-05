@@ -9,6 +9,22 @@ white.
 - **Backend:** FastAPI + SQLAlchemy + PostgreSQL (SQLite fallback for local dev)
 - **Frontend:** Next.js 14 (App Router) + TypeScript
 
+## Day 4 — mortgage calculator and saved page
+
+- Mortgage calculator is now wired to a property: the detail page of a
+  home for sale has a "Calculate mortgage" button that opens
+  `/mortgage?property=<id>`, and the calculator prefills that property's
+  price and currency and names the property. It also shows total interest
+  and total paid over the loan term. Opened on its own it starts from a
+  typical Gulf home price.
+- Saved page is real now: `GET /api/saved/properties?user_email=` returns
+  the demo guest account's saved homes as full property objects, in the
+  order saved, and the page lists them with the same cards as Browse. The
+  heart on a card unsaves it and the card leaves the list straight away.
+- Backend tests: 24 passing, including the new saved-properties endpoint.
+- After pulling, delete the local `gulfhomes.db` once if you have not
+  already since Day 3, so the seed runs again with the latest data.
+
 ## Day 3 — search, detail polish and saved toggle
 
 - `GET /api/properties/` takes a `search` query that matches title,

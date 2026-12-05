@@ -124,6 +124,24 @@ def list_saved(user_email: str, db: Session = Depends(get_db)):
     )
 
 
+@router.get("/saved/properties", response_model=list[schemas.PropertyOut])
+def list_saved_properties(user_email: str, db: Session = Depends(get_db)):
+    """Full property objects for a user's saved properties, in the order
+    they were saved. Powers the Saved page (Day 4)."""
+    saved = (
+        db.query(models.SavedProperty)
+        .filter(models.SavedProperty.user_email == user_email)
+        .order_by(models.SavedProperty.id)
+        .all()
+    )
+    ids = [row.property_id for row in saved]
+    if not ids:
+        return []
+    props = db.query(models.Property).filter(models.Property.id.in_(ids)).all()
+    by_id = {prop.id: prop for prop in props}
+    return [by_id[prop_id] for prop_id in ids if prop_id in by_id]
+
+
 @router.post("/saved/", response_model=schemas.SavedPropertyOut)
 def save_property(payload: schemas.SavedPropertyCreate, db: Session = Depends(get_db)):
     prop = (

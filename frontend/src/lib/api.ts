@@ -151,6 +151,18 @@ export function getDemoUserEmail(): string {
   return DEMO_EMAIL;
 }
 
+export async function listSavedProperties(
+  userEmail: string,
+): Promise<Property[]> {
+  const res = await fetch(
+    `${API_BASE}/api/saved/properties?user_email=${encodeURIComponent(userEmail)}`,
+    { cache: "no-store" },
+  );
+  if (!res.ok) throw new Error("Could not load saved properties");
+  const data: ApiProperty[] = await res.json();
+  return data.map(toProperty);
+}
+
 export async function listSavedIds(userEmail: string): Promise<number[]> {
   const res = await fetch(
     `${API_BASE}/api/saved/?user_email=${encodeURIComponent(userEmail)}`,
