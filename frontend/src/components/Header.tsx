@@ -5,6 +5,7 @@ const NAV = [
   { href: "/browse", label: "Browse" },
   { href: "/mortgage", label: "Mortgage Calculator" },
   { href: "/agent", label: "Agent Dashboard" },
+  { href: "/admin", label: "Add Listing" },
   { href: "/saved", label: "Saved" },
 ];
 

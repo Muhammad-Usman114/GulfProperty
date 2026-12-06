@@ -9,6 +9,21 @@ white.
 - **Backend:** FastAPI + SQLAlchemy + PostgreSQL (SQLite fallback for local dev)
 - **Frontend:** Next.js 14 (App Router) + TypeScript
 
+## Day 5 — agent dashboard and admin add listing
+
+- Agent dashboard is real now: `GET /api/agents/` lists all 3 agents and
+  the page shows each agent with their agency, contact details, a listing
+  count badge and every one of their listings, each linking through to its
+  property detail page. Totals for agents, listings and for-sale value sit
+  on top.
+- Admin add listing is real now: the form at `/admin` loads cities and
+  agents from the API, validates the price, and creates the property
+  through `POST /api/properties/` (new listings are marked `is_sample=0`).
+  After publishing it shows the new listing with a link to its detail page
+  and a button to add another one. The header now has an Add Listing link.
+- Backend tests: 28 passing, including the new agents list, create
+  listing, unknown-city 400 and invalid-price 422 tests.
+
 ## Day 4 — mortgage calculator and saved page
 
 - Mortgage calculator is now wired to a property: the detail page of a

@@ -1,4 +1,4 @@
-"""Backend tests for GulfHomes Day 3 (search, amenities, save toggle)."""
+"""Backend tests for GulfHomes Day 5 (agents, create listing)."""
 
 import os
 
@@ -216,6 +216,75 @@ def test_unsave_property():
 def test_unsave_missing_property_404():
     response = client.delete("/api/saved/?user_email=nobody@example.com&property_id=4")
     assert response.status_code == 404
+
+
+def test_list_agents():
+    response = client.get("/api/agents/")
+    assert response.status_code == 200
+    agents = response.json()
+    assert len(agents) == 3
+    names = [a["name"] for a in agents]
+    assert "Sara Al Mansouri" in names
+    assert "Layla Haddad" in names
+    assert all(a["agency"] for a in agents)
+
+
+def test_create_property():
+    payload = {
+        "title": "Test Marina Studio",
+        "description": "A bright studio near the marina.",
+        "property_type": "Apartment",
+        "listing_type": "sale",
+        "price": 950000,
+        "currency": "AED",
+        "bedrooms": 1,
+        "bathrooms": 1,
+        "area_sqft": 620,
+        "location": "Dubai Marina",
+        "amenities": ["Shared pool", "Gym"],
+        "city_id": 1,
+        "agent_id": 1,
+    }
+    created = client.post("/api/properties/", json=payload)
+    assert created.status_code == 201
+    data = created.json()
+    assert data["title"] == "Test Marina Studio"
+    assert data["city"]["name"] == "Dubai"
+    assert data["agent"]["name"] == "Sara Al Mansouri"
+    assert data["amenities"] == ["Shared pool", "Gym"]
+    # New listings are not sample data.
+    assert data["is_sample"] == 0
+    # The new listing shows up in the list and on the agent dashboard data.
+    listed = client.get("/api/properties/?search=Test%20Marina%20Studio")
+    assert listed.status_code == 200
+    assert len(listed.json()) == 1
+    assert listed.json()[0]["id"] == data["id"]
+
+
+def test_create_property_unknown_city_400():
+    payload = {
+        "title": "Nowhere Home",
+        "property_type": "Villa",
+        "listing_type": "sale",
+        "price": 100000,
+        "currency": "AED",
+        "city_id": 999,
+    }
+    response = client.post("/api/properties/", json=payload)
+    assert response.status_code == 400
+
+
+def test_create_property_invalid_price_422():
+    payload = {
+        "title": "Free Home",
+        "property_type": "Apartment",
+        "listing_type": "sale",
+        "price": 0,
+        "currency": "AED",
+        "city_id": 1,
+    }
+    response = client.post("/api/properties/", json=payload)
+    assert response.status_code == 422
 
 
 def test_list_saved_properties_returns_full_objects():

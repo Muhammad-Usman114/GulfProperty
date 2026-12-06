@@ -123,6 +123,47 @@ export async function getProperty(id: number): Promise<Property | null> {
   return toProperty(data);
 }
 
+export async function listAgents(): Promise<ApiAgent[]> {
+  const res = await fetch(`${API_BASE}/api/agents/`, { cache: "no-store" });
+  if (!res.ok) throw new Error("Could not load agents from the API");
+  return res.json();
+}
+
+export type PropertyCreateInput = {
+  title: string;
+  description: string;
+  property_type: string;
+  listing_type: "sale" | "rent";
+  price: number;
+  currency: string;
+  bedrooms: number;
+  bathrooms: number;
+  area_sqft: number;
+  location: string;
+  amenities: string[];
+  city_id: number;
+  agent_id: number | null;
+};
+
+/** Create a listing through POST /api/properties/ (Day 5, admin page). */
+export async function createProperty(
+  input: PropertyCreateInput,
+): Promise<Property> {
+  const res = await fetch(`${API_BASE}/api/properties/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) {
+    const detail = await res.json().catch(() => null);
+    throw new Error(
+      detail?.detail ?? `Could not create the listing (${res.status})`,
+    );
+  }
+  const data: ApiProperty = await res.json();
+  return toProperty(data);
+}
+
 export async function listCities(): Promise<ApiCity[]> {
   const res = await fetch(`${API_BASE}/api/cities/`, { cache: "no-store" });
   if (!res.ok) throw new Error("Could not load cities from the API");
