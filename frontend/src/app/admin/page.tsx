@@ -153,19 +153,7 @@ export default function AdminPage() {
         database through the API and appears on Browse and the agent
         dashboard straight away.
       </p>
-      {error && (
-        <p
-          style={{
-            background: "#fdecea",
-            color: "#7a1f1a",
-            border: "1px solid #f5c6c0",
-            borderRadius: 6,
-            padding: "10px 12px",
-          }}
-        >
-          {error}
-        </p>
-      )}
+      {error && <p className="error">{error}</p>}
       <form className="card" style={{ padding: 20 }} onSubmit={handleSubmit}>
         <label htmlFor="title">Title</label>
         <input

@@ -6,6 +6,22 @@ from sqlalchemy.orm import relationship
 from .database import Base
 
 
+class User(Base):
+    """A registered GulfHomes user (Day 6: real accounts with JWT auth).
+    Passwords are stored only as bcrypt hashes, never in plain text."""
+
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(120), nullable=False)
+    email = Column(String(120), unique=True, nullable=False, index=True)
+    hashed_password = Column(String(200), nullable=False)
+    # "buyer" (looking for a home) or "agent" (listing homes).
+    role = Column(String(20), nullable=False, default="buyer")
+
+    saved = relationship("SavedProperty", back_populates="user")
+
+
 class City(Base):
     """A Gulf city where properties are listed."""
 
@@ -63,17 +79,19 @@ class Property(Base):
 
 
 class SavedProperty(Base):
-    """A property saved by a user (Day 1: user identified by email)."""
+    """A property saved by a registered user (Day 6: keyed by the
+    logged-in user's id, replacing the Day 1-5 demo guest email)."""
 
     __tablename__ = "saved_properties"
     __table_args__ = (
-        UniqueConstraint("user_email", "property_id", name="uq_saved_user_property"),
+        UniqueConstraint("user_id", "property_id", name="uq_saved_user_property"),
     )
 
     id = Column(Integer, primary_key=True, index=True)
-    user_email = Column(String(120), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     property_id = Column(Integer, ForeignKey("properties.id"), nullable=False)
 
+    user = relationship("User", back_populates="saved")
     property = relationship("Property", back_populates="saved_by")
 
 

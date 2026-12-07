@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from .. import models, schemas
+from .. import auth, models, schemas
 from ..database import get_db
 
 router = APIRouter()
@@ -115,22 +115,29 @@ def create_review(payload: schemas.ReviewCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/saved/", response_model=list[schemas.SavedPropertyOut])
-def list_saved(user_email: str, db: Session = Depends(get_db)):
+def list_saved(
+    current_user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db),
+):
+    """The logged-in user's saved rows (Day 6: token, not an email param)."""
     return (
         db.query(models.SavedProperty)
-        .filter(models.SavedProperty.user_email == user_email)
+        .filter(models.SavedProperty.user_id == current_user.id)
         .order_by(models.SavedProperty.id)
         .all()
     )
 
 
 @router.get("/saved/properties", response_model=list[schemas.PropertyOut])
-def list_saved_properties(user_email: str, db: Session = Depends(get_db)):
-    """Full property objects for a user's saved properties, in the order
-    they were saved. Powers the Saved page (Day 4)."""
+def list_saved_properties(
+    current_user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Full property objects for the logged-in user's saved properties,
+    in the order they were saved. Powers the Saved page (Day 4)."""
     saved = (
         db.query(models.SavedProperty)
-        .filter(models.SavedProperty.user_email == user_email)
+        .filter(models.SavedProperty.user_id == current_user.id)
         .order_by(models.SavedProperty.id)
         .all()
     )
@@ -143,7 +150,11 @@ def list_saved_properties(user_email: str, db: Session = Depends(get_db)):
 
 
 @router.post("/saved/", response_model=schemas.SavedPropertyOut)
-def save_property(payload: schemas.SavedPropertyCreate, db: Session = Depends(get_db)):
+def save_property(
+    payload: schemas.SavedPropertyCreate,
+    current_user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db),
+):
     prop = (
         db.query(models.Property)
         .filter(models.Property.id == payload.property_id)
@@ -156,14 +167,16 @@ def save_property(payload: schemas.SavedPropertyCreate, db: Session = Depends(ge
     existing = (
         db.query(models.SavedProperty)
         .filter(
-            models.SavedProperty.user_email == payload.user_email,
+            models.SavedProperty.user_id == current_user.id,
             models.SavedProperty.property_id == payload.property_id,
         )
         .first()
     )
     if existing is not None:
         return existing
-    saved = models.SavedProperty(**payload.model_dump())
+    saved = models.SavedProperty(
+        user_id=current_user.id, property_id=payload.property_id
+    )
     db.add(saved)
     db.commit()
     db.refresh(saved)
@@ -175,12 +188,14 @@ def save_property(payload: schemas.SavedPropertyCreate, db: Session = Depends(ge
 
 @router.delete("/saved/", status_code=204)
 def unsave_property(
-    user_email: str, property_id: int, db: Session = Depends(get_db)
+    property_id: int,
+    current_user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db),
 ):
     saved = (
         db.query(models.SavedProperty)
         .filter(
-            models.SavedProperty.user_email == user_email,
+            models.SavedProperty.user_id == current_user.id,
             models.SavedProperty.property_id == property_id,
         )
         .first()

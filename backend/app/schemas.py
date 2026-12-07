@@ -93,7 +93,7 @@ class ReviewCreate(BaseModel):
 
 class SavedPropertyOut(BaseModel):
     id: int
-    user_email: str
+    user_id: int
     property_id: int
 
     class Config:
@@ -101,5 +101,36 @@ class SavedPropertyOut(BaseModel):
 
 
 class SavedPropertyCreate(BaseModel):
-    user_email: str
     property_id: int
+
+
+class UserCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: str = Field(
+        min_length=3,
+        max_length=120,
+        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+    )
+    password: str = Field(min_length=6, max_length=128)
+    role: str = "buyer"
+
+
+class UserLogin(BaseModel):
+    email: str
+    password: str
+
+
+class UserOut(BaseModel):
+    id: int
+    name: str
+    email: str
+    role: str
+
+    class Config:
+        from_attributes = True
+
+
+class AuthOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut

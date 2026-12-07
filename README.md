@@ -9,6 +9,39 @@ white.
 - **Backend:** FastAPI + SQLAlchemy + PostgreSQL (SQLite fallback for local dev)
 - **Frontend:** Next.js 14 (App Router) + TypeScript
 
+## Day 6 — login/register with real auth and polish
+
+- Real accounts now: `POST /api/auth/register` and `POST /api/auth/login`
+  return a JWT (HS256, 7 days), and `GET /api/auth/me` returns the
+  logged-in user. Passwords are hashed with bcrypt and never stored in
+  plain text. Register with a name, email, password (6+ characters) and
+  a role (buyer or agent); duplicate emails get a 400, wrong passwords a
+  401. Set `GULFHOMES_SECRET_KEY` in the environment for a shared
+  deployment (see `.env.example`); local development uses a dev secret.
+- The login and register pages are real forms now: they call the API,
+  show the error the API returns, and send the user to Browse on
+  success. A demo account is seeded for trying the site:
+  `demo@gulfhomes.local` / `demo1234`.
+- Saved properties are protected by login now: every saved endpoint
+  takes the JWT instead of an email, saves belong to the logged-in
+  user's id, and one account never sees another's saves. The header
+  shows "Hi, \<name\>" and a Logout button when logged in, and Login /
+  Register links when not. The Saved page asks logged-out visitors to
+  login, and tapping a heart while logged out sends you to login.
+  The old demo guest account is gone.
+- The backend moves the old `saved_properties` table from a
+  `user_email` column to a `user_id` foreign key on startup, so an
+  existing local database upgrades itself (old demo saves are dropped).
+  No need to delete `gulfhomes.db` this time.
+- Polish: shared `.error` box for login, register and admin forms,
+  button hover and disabled states, gold focus outlines on every form
+  control, and underline on hover for text links. All 9 pages still
+  follow the gold/charcoal theme.
+- Backend tests: 41 passing, including 13 new auth tests (register,
+  duplicate email, login, wrong password, `/me`, saved endpoints
+  without a token, and saved isolation between two users). Frontend
+  `tsc` and `next build` both pass (11 routes).
+
 ## Day 5 — agent dashboard and admin add listing
 
 - Agent dashboard is real now: `GET /api/agents/` lists all 3 agents and

@@ -44,6 +44,42 @@ a {
   cursor: pointer;
 }
 
+.btn:hover {
+  filter: brightness(1.08);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button {
+  font-family: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.container a:not(.btn):hover {
+  text-decoration: underline;
+}
+
+/* Shared form error box (login, register, admin). */
+.error {
+  background: #fdecea;
+  color: #7a1f1a;
+  border: 1px solid #f5c6c0;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0 0 16px;
+}
+
 .btn-outline {
   background: transparent;
   color: var(--gold);

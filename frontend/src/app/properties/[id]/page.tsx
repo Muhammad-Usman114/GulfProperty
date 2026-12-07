@@ -286,7 +286,7 @@ export default async function PropertyDetailPage({
             </Link>
           )}
           <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--muted)" }}>
-            Saving uses a demo guest account until login arrives.
+            Login to save this property and find it on your Saved page.
           </p>
         </div>
       </div>

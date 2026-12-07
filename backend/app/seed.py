@@ -7,7 +7,12 @@ Twelve properties across the five Gulf cities, served by the FastAPI API
 
 from sqlalchemy.orm import Session
 
-from . import models
+from . import auth, models
+
+# Demo login for trying out the site (Day 6). A real account can be
+# created from the Register page instead.
+DEMO_USER_EMAIL = "demo@gulfhomes.local"
+DEMO_USER_PASSWORD = "demo1234"
 
 SAMPLE_CITIES = [
     {"name": "Dubai", "country": "United Arab Emirates", "currency": "AED"},
@@ -236,6 +241,19 @@ SAMPLE_PROPERTIES = [
 
 def seed_sample_data(db: Session) -> dict:
     """Insert the sample cities, agents and properties if tables are empty."""
+    # The demo login exists on every database, seeded or not, so it is
+    # created first and independently of the property seed below.
+    if db.query(models.User).filter(models.User.email == DEMO_USER_EMAIL).first() is None:
+        db.add(
+            models.User(
+                name="Demo User",
+                email=DEMO_USER_EMAIL,
+                hashed_password=auth.hash_password(DEMO_USER_PASSWORD),
+                role="buyer",
+            )
+        )
+        db.commit()
+
     if db.query(models.City).count() > 0:
         return {"seeded": False, "reason": "cities already exist"}
 

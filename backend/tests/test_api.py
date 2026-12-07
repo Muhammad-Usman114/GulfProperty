@@ -1,4 +1,5 @@
-"""Backend tests for GulfHomes Day 5 (agents, create listing)."""
+"""Backend tests for GulfHomes Day 6 (auth and saved properties under the
+logged-in user)."""
 
 import os
 
@@ -8,10 +9,25 @@ from fastapi.testclient import TestClient
 
 from app.database import Base, engine
 from app.main import app
-from app.seed import seed_sample_data
+from app.seed import DEMO_USER_EMAIL, DEMO_USER_PASSWORD, seed_sample_data
 from app.database import SessionLocal
 
 client = TestClient(app)
+
+
+def register(email: str, password: str = "secret123", name: str = "Test User"):
+    """Register a user and return (token, user dict)."""
+    response = client.post(
+        "/api/auth/register",
+        json={"name": name, "email": email, "password": password, "role": "buyer"},
+    )
+    assert response.status_code == 201, response.text
+    data = response.json()
+    return data["access_token"], data["user"]
+
+
+def auth_headers(token: str):
+    return {"Authorization": f"Bearer {token}"}
 
 
 def setup_module():
@@ -132,12 +148,15 @@ def test_create_and_list_review():
 
 
 def test_save_property():
-    payload = {"user_email": "test@example.com", "property_id": 2}
-    created = client.post("/api/saved/", json=payload)
+    token, _user = register("saver@example.com")
+    created = client.post(
+        "/api/saved/", json={"property_id": 2}, headers=auth_headers(token)
+    )
     assert created.status_code == 201
-    listed = client.get("/api/saved/?user_email=test@example.com")
+    listed = client.get("/api/saved/", headers=auth_headers(token))
     assert listed.status_code == 200
     assert len(listed.json()) == 1
+    assert listed.json()[0]["property_id"] == 2
 
 
 def test_search_properties_by_keyword():
@@ -184,37 +203,47 @@ def test_property_amenities_in_response():
 
 
 def test_save_property_idempotent():
-    payload = {"user_email": "dup@example.com", "property_id": 3}
-    first = client.post("/api/saved/", json=payload)
+    token, _user = register("dup@example.com")
+    first = client.post(
+        "/api/saved/", json={"property_id": 3}, headers=auth_headers(token)
+    )
     assert first.status_code == 201
-    second = client.post("/api/saved/", json=payload)
+    second = client.post(
+        "/api/saved/", json={"property_id": 3}, headers=auth_headers(token)
+    )
     assert second.status_code == 200
     assert second.json()["id"] == first.json()["id"]
-    listed = client.get("/api/saved/?user_email=dup@example.com")
+    listed = client.get("/api/saved/", headers=auth_headers(token))
     assert len(listed.json()) == 1
 
 
 def test_save_missing_property_404():
+    token, _user = register("missing@example.com")
     response = client.post(
-        "/api/saved/", json={"user_email": "test@example.com", "property_id": 999}
+        "/api/saved/", json={"property_id": 999}, headers=auth_headers(token)
     )
     assert response.status_code == 404
 
 
 def test_unsave_property():
-    payload = {"user_email": "unsave@example.com", "property_id": 4}
-    created = client.post("/api/saved/", json=payload)
+    token, _user = register("unsave@example.com")
+    created = client.post(
+        "/api/saved/", json={"property_id": 4}, headers=auth_headers(token)
+    )
     assert created.status_code == 201
     removed = client.delete(
-        "/api/saved/?user_email=unsave@example.com&property_id=4"
+        "/api/saved/?property_id=4", headers=auth_headers(token)
     )
     assert removed.status_code == 204
-    listed = client.get("/api/saved/?user_email=unsave@example.com")
+    listed = client.get("/api/saved/", headers=auth_headers(token))
     assert listed.json() == []
 
 
 def test_unsave_missing_property_404():
-    response = client.delete("/api/saved/?user_email=nobody@example.com&property_id=4")
+    token, _user = register("nobody@example.com")
+    response = client.delete(
+        "/api/saved/?property_id=4", headers=auth_headers(token)
+    )
     assert response.status_code == 404
 
 
@@ -288,13 +317,15 @@ def test_create_property_invalid_price_422():
 
 
 def test_list_saved_properties_returns_full_objects():
-    user = "savedprops@example.com"
+    token, _user = register("savedprops@example.com")
     for property_id in (1, 3):
         created = client.post(
-            "/api/saved/", json={"user_email": user, "property_id": property_id}
+            "/api/saved/",
+            json={"property_id": property_id},
+            headers=auth_headers(token),
         )
         assert created.status_code == 201
-    response = client.get(f"/api/saved/properties?user_email={user}")
+    response = client.get("/api/saved/properties", headers=auth_headers(token))
     assert response.status_code == 200
     props = response.json()
     assert [p["id"] for p in props] == [1, 3]
@@ -305,19 +336,184 @@ def test_list_saved_properties_returns_full_objects():
 
 
 def test_list_saved_properties_empty_for_new_user():
-    response = client.get("/api/saved/properties?user_email=fresh@example.com")
+    token, _user = register("fresh@example.com")
+    response = client.get("/api/saved/properties", headers=auth_headers(token))
     assert response.status_code == 200
     assert response.json() == []
 
 
 def test_list_saved_properties_after_unsave():
-    user = "savedprops2@example.com"
-    client.post("/api/saved/", json={"user_email": user, "property_id": 6})
-    client.post("/api/saved/", json={"user_email": user, "property_id": 7})
+    token, _user = register("savedprops2@example.com")
+    client.post("/api/saved/", json={"property_id": 6}, headers=auth_headers(token))
+    client.post("/api/saved/", json={"property_id": 7}, headers=auth_headers(token))
     removed = client.delete(
-        f"/api/saved/?user_email={user}&property_id=6"
+        "/api/saved/?property_id=6", headers=auth_headers(token)
     )
     assert removed.status_code == 204
-    response = client.get(f"/api/saved/properties?user_email={user}")
+    response = client.get("/api/saved/properties", headers=auth_headers(token))
     assert response.status_code == 200
     assert [p["id"] for p in response.json()] == [7]
+
+
+# --- Day 6: auth ---
+
+
+def test_register_returns_token_and_user():
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Aisha Khan",
+            "email": "aisha@example.com",
+            "password": "secret123",
+            "role": "buyer",
+        },
+    )
+    assert response.status_code == 201
+    data = response.json()
+    assert data["token_type"] == "bearer"
+    assert data["access_token"]
+    assert data["user"]["email"] == "aisha@example.com"
+    assert data["user"]["name"] == "Aisha Khan"
+    assert data["user"]["role"] == "buyer"
+    assert "hashed_password" not in data["user"]
+    assert "password" not in data["user"]
+
+
+def test_register_duplicate_email_400():
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "First",
+            "email": "dupe@example.com",
+            "password": "secret123",
+            "role": "buyer",
+        },
+    )
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Second",
+            "email": "dupe@example.com",
+            "password": "secret123",
+            "role": "buyer",
+        },
+    )
+    assert response.status_code == 400
+
+
+def test_register_invalid_email_422():
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "No Email",
+            "email": "not-an-email",
+            "password": "secret123",
+            "role": "buyer",
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_register_short_password_422():
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Short Pass",
+            "email": "shortpass@example.com",
+            "password": "123",
+            "role": "buyer",
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_register_invalid_role_400():
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Wrong Role",
+            "email": "wrongrole@example.com",
+            "password": "secret123",
+            "role": "admin",
+        },
+    )
+    assert response.status_code == 400
+
+
+def test_login_success():
+    register("logmein@example.com", password="mypassword9")
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "logmein@example.com", "password": "mypassword9"},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["token_type"] == "bearer"
+    assert data["access_token"]
+    assert data["user"]["email"] == "logmein@example.com"
+
+
+def test_login_wrong_password_401():
+    register("wrongpass@example.com", password="correct-horse")
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "wrongpass@example.com", "password": "wrong-horse"},
+    )
+    assert response.status_code == 401
+
+
+def test_login_unknown_email_401():
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "ghost@example.com", "password": "whatever123"},
+    )
+    assert response.status_code == 401
+
+
+def test_me_returns_user():
+    token, user = register("me@example.com")
+    response = client.get("/api/auth/me", headers=auth_headers(token))
+    assert response.status_code == 200
+    assert response.json()["email"] == "me@example.com"
+    assert response.json()["id"] == user["id"]
+
+
+def test_me_requires_token_401():
+    assert client.get("/api/auth/me").status_code == 401
+    assert (
+        client.get(
+            "/api/auth/me", headers={"Authorization": "Bearer not-a-real-token"}
+        ).status_code
+        == 401
+    )
+
+
+def test_saved_endpoints_require_auth_401():
+    assert client.get("/api/saved/").status_code == 401
+    assert client.get("/api/saved/properties").status_code == 401
+    assert client.post("/api/saved/", json={"property_id": 1}).status_code == 401
+    assert client.delete("/api/saved/?property_id=1").status_code == 401
+
+
+def test_saved_properties_isolated_between_users():
+    token_a, _a = register("user-a@example.com")
+    token_b, _b = register("user-b@example.com")
+    created = client.post(
+        "/api/saved/", json={"property_id": 1}, headers=auth_headers(token_a)
+    )
+    assert created.status_code == 201
+    mine = client.get("/api/saved/", headers=auth_headers(token_a))
+    assert len(mine.json()) == 1
+    theirs = client.get("/api/saved/", headers=auth_headers(token_b))
+    assert theirs.json() == []
+    props = client.get("/api/saved/properties", headers=auth_headers(token_b))
+    assert props.json() == []
+
+
+def test_demo_user_can_login():
+    response = client.post(
+        "/api/auth/login",
+        json={"email": DEMO_USER_EMAIL, "password": DEMO_USER_PASSWORD},
+    )
+    assert response.status_code == 200
+    assert response.json()["user"]["email"] == DEMO_USER_EMAIL

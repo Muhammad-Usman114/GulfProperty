@@ -179,61 +179,117 @@ export async function listReviews(propertyId: number): Promise<ApiReview[]> {
   return res.json();
 }
 
-/** Saved properties (Day 3). No login yet, so saves belong to a demo guest
- *  account kept in localStorage; real accounts arrive with auth. */
-const DEMO_EMAIL_KEY = "gulfhomes-demo-email";
-const DEMO_EMAIL = "guest@gulfhomes.local";
+/** Auth (Day 6). Register/login return a JWT that the frontend stores
+ *  in localStorage and sends as `Authorization: Bearer <token>`. */
 
-export function getDemoUserEmail(): string {
-  if (typeof window === "undefined") return DEMO_EMAIL;
-  const stored = window.localStorage.getItem(DEMO_EMAIL_KEY);
-  if (stored) return stored;
-  window.localStorage.setItem(DEMO_EMAIL_KEY, DEMO_EMAIL);
-  return DEMO_EMAIL;
+export type AuthUser = {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+};
+
+export type AuthResponse = {
+  access_token: string;
+  token_type: string;
+  user: AuthUser;
+};
+
+function authHeaders(token: string): Record<string, string> {
+  return { Authorization: `Bearer ${token}` };
 }
 
-export async function listSavedProperties(
-  userEmail: string,
-): Promise<Property[]> {
-  const res = await fetch(
-    `${API_BASE}/api/saved/properties?user_email=${encodeURIComponent(userEmail)}`,
-    { cache: "no-store" },
-  );
+async function parseAuthResponse(res: Response): Promise<AuthResponse> {
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const detail = data?.detail;
+    throw new Error(
+      typeof detail === "string"
+        ? detail
+        : `Request failed (${res.status})`,
+    );
+  }
+  return data as AuthResponse;
+}
+
+export async function registerUser(
+  name: string,
+  email: string,
+  password: string,
+  role: string,
+): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE}/api/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password, role }),
+  });
+  return parseAuthResponse(res);
+}
+
+export async function loginUser(
+  email: string,
+  password: string,
+): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  return parseAuthResponse(res);
+}
+
+export async function getMe(token: string): Promise<AuthUser> {
+  const res = await fetch(`${API_BASE}/api/auth/me`, {
+    headers: authHeaders(token),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error("Session expired — please login again");
+  return res.json();
+}
+
+/** Saved properties (Day 6). Saves belong to the logged-in user: every
+ *  call sends that user's JWT, so one account never sees another's saves. */
+
+export async function listSavedProperties(token: string): Promise<Property[]> {
+  const res = await fetch(`${API_BASE}/api/saved/properties`, {
+    headers: authHeaders(token),
+    cache: "no-store",
+  });
   if (!res.ok) throw new Error("Could not load saved properties");
   const data: ApiProperty[] = await res.json();
   return data.map(toProperty);
 }
 
-export async function listSavedIds(userEmail: string): Promise<number[]> {
-  const res = await fetch(
-    `${API_BASE}/api/saved/?user_email=${encodeURIComponent(userEmail)}`,
-    { cache: "no-store" },
-  );
+export async function listSavedIds(token: string): Promise<number[]> {
+  const res = await fetch(`${API_BASE}/api/saved/`, {
+    headers: authHeaders(token),
+    cache: "no-store",
+  });
   if (!res.ok) throw new Error("Could not load saved properties");
   const data: { property_id: number }[] = await res.json();
   return data.map((row) => row.property_id);
 }
 
 export async function saveProperty(
-  userEmail: string,
+  token: string,
   propertyId: number,
 ): Promise<void> {
   const res = await fetch(`${API_BASE}/api/saved/`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ user_email: userEmail, property_id: propertyId }),
+    headers: { ...authHeaders(token), "Content-Type": "application/json" },
+    body: JSON.stringify({ property_id: propertyId }),
   });
   if (!res.ok) throw new Error("Could not save this property");
 }
 
 export async function unsaveProperty(
-  userEmail: string,
+  token: string,
   propertyId: number,
 ): Promise<void> {
-  const res = await fetch(
-    `${API_BASE}/api/saved/?user_email=${encodeURIComponent(userEmail)}&property_id=${propertyId}`,
-    { method: "DELETE" },
-  );
+  const res = await fetch(`${API_BASE}/api/saved/?property_id=${propertyId}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
   if (!res.ok && res.status !== 404)
     throw new Error("Could not remove this saved property");
 }
